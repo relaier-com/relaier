@@ -2,17 +2,20 @@
 
 use std::path::{Path, PathBuf};
 
-use a_0::{A0, Device};
+use a_0::{A0, Device, FromDeviceStr};
 use base::{AnomalyDetector, Error, Series};
 
 /// Largest accepted difference to the Python logits.
 const TOLERANCE: f32 = 1e-4;
 
-/// The CPU, and the Apple GPU with `--features metal`.
+/// The CPU, the Apple GPU with `--features metal`, and the NVIDIA GPU with `--features cuda`.
 fn devices() -> Vec<Device> {
     let mut devices = vec![Device::Cpu];
     if cfg!(feature = "metal") {
-        devices.push(Device::new_metal(0).unwrap());
+        devices.push(Device::from_device_str("metal").unwrap());
+    }
+    if cfg!(feature = "cuda") {
+        devices.push(Device::from_device_str("cuda").unwrap());
     }
     devices
 }

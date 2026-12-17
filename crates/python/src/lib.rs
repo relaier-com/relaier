@@ -7,11 +7,11 @@
 //! ```python
 //! from relaier import A0
 //!
-//! model = A0("runs/a0/a_0-v1.safetensors")
+//! model = A0("runs/a0/a_0-v1.safetensors")  # or device="metal", "cuda", "cuda:1"
 //! logits = model.detect(series)  # [channels, steps] or [steps] -> [steps]
 //! ```
 
-use a_0::Device;
+use a_0::{Device, FromDeviceStr};
 use base::{AnomalyDetector, Error, Scores, Series};
 use numpy::{AllowTypeChange, PyArray1, PyArrayLikeDyn};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -54,20 +54,13 @@ impl A0 {
 
 #[pymethods]
 impl A0 {
-    /// Load a file written by `python -m justin.a_0.export`, onto "cpu" or "metal" (Apple GPUs;
-    /// needs the feature `metal`).
+    /// Load a file written by `python -m justin.a_0.export`, onto "cpu", "metal" (Apple GPUs; needs
+    /// the feature `metal`) or "cuda" (NVIDIA GPUs; needs the feature `cuda`). A GPU may carry an
+    /// index, as in "cuda:1"; without one it is GPU 0.
     #[new]
     #[pyo3(signature = (path, device = "cpu"))]
     fn new(py: Python<'_>, path: std::path::PathBuf, device: &str) -> PyResult<Self> {
-        let device = match device {
-            "cpu" => Device::Cpu,
-            "metal" => Device::new_metal(0).map_err(|e| PyRuntimeError::new_err(e.to_string()))?,
-            other => {
-                return Err(PyValueError::new_err(format!(
-                    "device is \"cpu\" or \"metal\", not {other:?}"
-                )));
-            }
-        };
+        let device = Device::from_device_str(device).map_err(to_py)?;
         py.detach(|| a_0::A0::load(&path, &device))
             .map(Self)
             .map_err(to_py)
