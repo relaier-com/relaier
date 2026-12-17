@@ -40,3 +40,7 @@ python-version = "3.9"
 [tool.ty.src]
 # make_fixtures.py runs in justin's environment (torch, justin), not this one
 exclude = ["target", "crates/a_0/tests/make_fixtures.py"]
+
+[tool.uv]
+# only resolve to releases at least 30 days old, so a bad or compromised release has time to be caught
+exclude-newer = "30 days"
