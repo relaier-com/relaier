@@ -1,6 +1,6 @@
 """The Python module gives the logits of the Python model (fixtures: crates/a_0/tests/make_fixtures.py).
 
-    maturin develop --release && pytest crates/python/tests   # from the repository root
+maturin develop --release && pytest crates/python/tests   # from the repository root
 """
 
 from pathlib import Path
@@ -45,6 +45,6 @@ def test_refuses_what_it_cannot_read(model: A0) -> None:
     with pytest.raises(ValueError):
         model.detect(np.zeros((1, 2, 3)))
     with pytest.raises(ValueError):
-        A0(FIXTURES / "tiny.safetensors", device="tpu")
+        A0(FIXTURES / "tiny.safetensors", device="tpu")  # ty: ignore[invalid-argument-type]
     with pytest.raises(RuntimeError):
         A0(FIXTURES / "missing.safetensors")

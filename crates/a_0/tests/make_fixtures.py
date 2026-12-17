@@ -1,7 +1,7 @@
 """Series and the Python model's logits for tests/parity.rs. Run from the repository root:
 
-    uv run python crates/a_0/tests/make_fixtures.py                         # tiny random model -> tests/fixtures
-    uv run python crates/a_0/tests/make_fixtures.py CHECKPOINT.pt OUT.safetensors   # cases for a trained model
+uv run python crates/a_0/tests/make_fixtures.py                         # tiny random model -> tests/fixtures
+uv run python crates/a_0/tests/make_fixtures.py CHECKPOINT.pt OUT.safetensors   # cases for a trained model
 """
 
 import sys
@@ -20,10 +20,15 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def tiny() -> TotoA0:
     torch.manual_seed(0)
-    toto = Toto2(Toto2Config(d_model=32, d_ff=48, num_heads=2, num_layers=3, patch_size=8, qk_dim=16, v_dim=16))
+    toto = Toto2(
+        Toto2Config(
+            d_model=32, d_ff=48, num_heads=2, num_layers=3, patch_size=8, qk_dim=16, v_dim=16
+        )
+    )
     model = TotoA0(TotoA0Config(lora_rank=4, lora_alpha=8, logit_every=4), backbone=toto).eval()
     with torch.no_grad():
-        for name, value in model.state_dict().items():  # the adapters, query scales and taus must matter
+        # the adapters, query scales and taus must matter
+        for name, value in model.state_dict().items():
             if name.endswith((".b.weight", "per_dim_scale", "_tau")):
                 value.add_(torch.randn_like(value) * 0.3)
     return model

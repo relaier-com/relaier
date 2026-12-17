@@ -13,7 +13,30 @@ dynamic = ["version"]
 [project.optional-dependencies]
 test = ["pytest", "safetensors"]
 
+[dependency-groups]
+dev = ["ruff", "ty"]
+
 [tool.maturin]
 manifest-path = "crates/python/Cargo.toml"
 module-name = "relaier"
 features = ["pyo3/extension-module"]
+
+[tool.ruff]
+# rustfmt's width, so Rust and Python read alike
+line-length = 100
+target-version = "py39"
+extend-exclude = ["target"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+# justin: the training code make_fixtures.py runs against
+known-first-party = ["relaier", "justin"]
+
+[tool.ty.environment]
+python-version = "3.9"
+
+[tool.ty.src]
+# make_fixtures.py runs in justin's environment (torch, justin), not this one
+exclude = ["target", "crates/a_0/tests/make_fixtures.py"]
