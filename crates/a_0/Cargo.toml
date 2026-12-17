@@ -15,5 +15,7 @@ serde.workspace = true
 serde_json.workspace = true
 
 [features]
-# Apple GPUs: load the model with `Device::new_metal(0)`
+# Apple GPUs: load the model with `Device::new_metal(0)` or `Device::from_device_str("metal")`
 metal = ["candle-core/metal", "candle-nn/metal"]
+# NVIDIA GPUs: load the model with `Device::new_cuda(0)` or `Device::from_device_str("cuda")`; needs the CUDA toolkit (nvcc) to build
+cuda = ["candle-core/cuda", "candle-nn/cuda"]

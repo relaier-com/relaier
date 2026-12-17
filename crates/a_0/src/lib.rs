@@ -7,7 +7,8 @@
 //!
 //! Not strictly causal: the scale comes from the whole series, and a step sees the rest of its patch.
 //!
-//! Runs on the CPU, or on Apple GPUs with the feature `metal` and `Device::new_metal(0)`.
+//! Runs on the CPU, on Apple GPUs with the feature `metal`, or on NVIDIA GPUs with the feature
+//! `cuda`. [`FromDeviceStr`] picks one by name: `cpu`, `metal`, `cuda`, or `cuda:1` for the second GPU.
 //!
 //! The weights file comes from `python -m justin.a_0.export`.
 //!
@@ -20,9 +21,11 @@
 //! # Ok::<(), base::Error>(())
 //! ```
 
+mod device;
 mod model;
 mod scale;
 mod toto;
 
 pub use candle_core::Device;
+pub use device::FromDeviceStr;
 pub use model::A0;

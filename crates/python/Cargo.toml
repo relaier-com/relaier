@@ -23,3 +23,5 @@ pyo3 = { version = "0.30", features = ["abi3-py311"] }
 [features]
 # Apple GPUs: `A0(path, device="metal")`
 metal = ["a_0/metal"]
+# NVIDIA GPUs: `A0(path, device="cuda")`, or "cuda:1" for the second GPU
+cuda = ["a_0/cuda"]

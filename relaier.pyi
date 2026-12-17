@@ -1,7 +1,6 @@
 """The relaier models from Rust. So far ``A0``, which says where a time series is anomalous."""
 
 from os import PathLike
-from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -9,8 +8,13 @@ import numpy.typing as npt
 class A0:
     """The a.0 v1 model: one anomaly logit per time step, over all channels together."""
 
-    def __init__(self, path: str | PathLike[str], device: Literal["cpu", "metal"] = "cpu") -> None:
-        """Load a file written by ``python -m justin.a_0.export``. ``"metal"`` needs the ``metal`` feature."""
+    def __init__(self, path: str | PathLike[str], device: str = "cpu") -> None:
+        """Load a file written by ``python -m justin.a_0.export`` onto ``device``: ``"cpu"``,
+        ``"metal"`` (Apple GPUs; needs the ``metal`` feature) or ``"cuda"`` (NVIDIA GPUs; needs the
+        ``cuda`` feature). A GPU may carry an index, as in ``"cuda:1"``; without one it is GPU 0.
+
+        Raises ``ValueError`` for an unknown device name, ``RuntimeError`` for a GPU that is missing
+        or that this build was compiled without."""
 
     @property
     def name(self) -> str:

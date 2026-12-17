@@ -13,3 +13,5 @@ base.workspace = true
 [features]
 # Apple GPUs
 metal = ["a_0/metal"]
+# NVIDIA GPUs
+cuda = ["a_0/cuda"]

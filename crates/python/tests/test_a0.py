@@ -45,6 +45,21 @@ def test_refuses_what_it_cannot_read(model: A0) -> None:
     with pytest.raises(ValueError):
         model.detect(np.zeros((1, 2, 3)))
     with pytest.raises(ValueError):
-        A0(FIXTURES / "tiny.safetensors", device="tpu")  # ty: ignore[invalid-argument-type]
+        A0(FIXTURES / "tiny.safetensors", device="tpu")
+    with pytest.raises(ValueError):
+        A0(FIXTURES / "tiny.safetensors", device="cuda:x")
     with pytest.raises(RuntimeError):
         A0(FIXTURES / "missing.safetensors")
+
+
+def test_takes_the_cpu_and_gpus_by_name() -> None:
+    expected = A0(FIXTURES / "tiny.safetensors").detect(np.arange(40.0))
+    for device in ["cpu", "metal", "metal:0", "cuda", "cuda:0"]:
+        try:
+            model = A0(FIXTURES / "tiny.safetensors", device=device)
+        except RuntimeError:
+            assert device != "cpu"
+            continue  # a GPU this machine or build lacks
+        np.testing.assert_allclose(
+            model.detect(np.arange(40.0)), expected, atol=TOLERANCE, err_msg=device
+        )
