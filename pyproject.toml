@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "relaier"
+description = "The relaier models from Rust: so far a_0, which says where a time series is anomalous"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest", "safetensors"]
+
+[tool.maturin]
+manifest-path = "crates/python/Cargo.toml"
+module-name = "relaier"
+features = ["pyo3/extension-module"]

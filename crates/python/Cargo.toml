@@ -1,0 +1,25 @@
+[package]
+name = "python"
+description = "The models for Python, through pyo3: so far a_0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# Built by maturin (see the pyproject.toml at the repository root) into the Python module `relaier`
+name = "relaier_python"
+crate-type = ["cdylib"]
+# Tested from Python: tests/test_a0.py
+test = false
+doctest = false
+
+[dependencies]
+a_0.workspace = true
+base.workspace = true
+numpy = "0.30"
+pyo3 = { version = "0.30", features = ["abi3-py39"] }
+
+[features]
+# Apple GPUs: `A0(path, device="metal")`
+metal = ["a_0/metal"]
