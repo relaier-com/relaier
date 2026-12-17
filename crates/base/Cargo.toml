@@ -1,0 +1,10 @@
+[package]
+name = "base"
+description = "The interfaces to the models: the series they read, the scores they give, the traits they implement"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true

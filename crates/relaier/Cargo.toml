@@ -1,0 +1,15 @@
+[package]
+name = "relaier"
+description = "All models in one crate, behind the interfaces of base"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+a_0.workspace = true
+base.workspace = true
+
+[features]
+# Apple GPUs
+metal = ["a_0/metal"]

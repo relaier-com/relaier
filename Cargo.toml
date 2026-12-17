@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/a_0", "crates/base", "crates/relaier"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+a_0 = { path = "crates/a_0" }
+base = { path = "crates/base" }
+candle-core = "0.11"
+candle-nn = "0.11"
+safetensors = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# candle is unusably slow without optimization
+[profile.dev.package."*"]
+opt-level = 3
