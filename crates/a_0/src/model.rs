@@ -1,8 +1,9 @@
 use std::path::Path;
 
-use base::{AnomalyDetector, Error, Result, Scores, Series};
+use base::{AnomalyDetector, Error, HfRef, Result, Scores, Series, Weights};
 use candle_core::{DType, Device, Module, Tensor};
 use candle_nn::{LayerNorm, Linear, VarBuilder, layer_norm, linear, ops};
+use hf_hub::HFClientSync;
 use safetensors::SafeTensors;
 use serde::Deserialize;
 
@@ -38,9 +39,34 @@ pub struct A0 {
 }
 
 impl A0 {
-    /// Load a file written by `python -m justin.a_0.export`.
-    pub fn load(path: impl AsRef<Path>, device: &Device) -> Result<Self> {
-        let path = path.as_ref();
+    /// Load weights written by `python -m justin.a_0.export`, from a local file or the Hugging
+    /// Face Hub.
+    pub fn load(weights: &Weights, device: &Device) -> Result<Self> {
+        match weights {
+            Weights::Path(path) => Self::load_path(path, device),
+            Weights::Hf(hf) => Self::load_hf(hf, device),
+        }
+    }
+
+    /// Download the file into the Hugging Face cache (unless it is there already), then load it.
+    fn load_hf(hf: &HfRef, device: &Device) -> Result<Self> {
+        let wrong = |what: String| Error::Weights(format!("{}/{}: {what}", hf.repo, hf.file));
+        let (owner, name) = hf
+            .repo
+            .split_once('/')
+            .ok_or_else(|| wrong("the repository is not owner/name".into()))?;
+        let client = HFClientSync::new().map_err(|e| wrong(e.to_string()))?;
+        let path = client
+            .model(owner, name)
+            .download_file()
+            .filename(hf.file.clone())
+            .maybe_revision(hf.revision.clone())
+            .send()
+            .map_err(|e| wrong(e.to_string()))?;
+        Self::load_path(&path, device)
+    }
+
+    fn load_path(path: &Path, device: &Device) -> Result<Self> {
         let wrong = |what: String| Error::Weights(format!("{}: {what}", path.display()));
         let bytes = std::fs::read(path).map_err(|e| wrong(e.to_string()))?;
         let (_, metadata) = SafeTensors::read_metadata(&bytes).map_err(|e| wrong(e.to_string()))?;
