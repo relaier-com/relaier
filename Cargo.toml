@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/a_0", "crates/base", "crates/relaier"]
+members = ["crates/a_0", "crates/base", "crates/python", "crates/relaier"]
 
 [workspace.package]
 version = "0.1.0"
