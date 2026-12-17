@@ -18,7 +18,7 @@ doctest = false
 a_0.workspace = true
 base.workspace = true
 numpy = "0.30"
-pyo3 = { version = "0.30", features = ["abi3-py39"] }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
 
 [features]
 # Apple GPUs: `A0(path, device="metal")`
