@@ -2,4 +2,4 @@
 //! series is anomalous.
 
 pub use a_0;
-pub use base::{AnomalyDetector, Error, Result, Scores, Series};
+pub use base::{AnomalyDetector, Error, HfRef, Result, Scores, Series, Weights};

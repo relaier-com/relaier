@@ -16,6 +16,13 @@ class A0:
         Raises ``ValueError`` for an unknown device name, ``RuntimeError`` for a GPU that is missing
         or that this build was compiled without."""
 
+    @staticmethod
+    def from_hf(repo: str, file: str, revision: str | None = None, device: str = "cpu") -> A0:
+        """Load ``file`` from the model repository ``repo`` (``"owner/name"``) on the Hugging Face
+        Hub, at ``revision`` (a branch, tag or commit; default ``main``), onto ``device`` as in
+        ``A0(path, device)``. Downloaded into the Hugging Face cache, or read from it when there
+        already. Raises ``RuntimeError`` when the file cannot be fetched or loaded."""
+
     @property
     def name(self) -> str:
         """The model's name and version, e.g. ``a_0-v1``."""
