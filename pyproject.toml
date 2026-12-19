@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "relaier"
 description = "The relaier models from Rust: so far a_0, which says where a time series is anomalous"
-license = "Apache-2.0"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.21"]
 dynamic = ["version"]
