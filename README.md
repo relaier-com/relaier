@@ -46,9 +46,9 @@ Requires Python 3.11 or newer and numpy.
 from relaier import A0
 
 model = A0("runs/a0/a_0-v1.safetensors")  # or device="metal", "cuda", "cuda:1"
-logits = model.detect(series)       # [channels, steps] or [steps] -> [steps] of logits
+logits = model.detect(series)  # [channels, steps] or [steps] -> [steps] of logits
 probs = model.probabilities(series)  # the logits through a sigmoid
-model.name                          # e.g. "a_0-v1"
+model.name  # e.g. "a_0-v1"
 ```
 
 NaN and infinity in a series mean "no data".
@@ -72,4 +72,5 @@ name, the clip, the steps per logit, and the Toto config). Tensor names follow t
 
 ## License
 
-Apache-2.0.
+Apache-2.0 — see [LICENSE](LICENSE). That covers the whole project, including the port of Datadog's
+Toto 2.0 (itself Apache-2.0) in `crates/a_0/src/toto.rs`.
