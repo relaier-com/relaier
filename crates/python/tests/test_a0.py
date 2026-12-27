@@ -50,6 +50,8 @@ def test_refuses_what_it_cannot_read(model: A0) -> None:
         A0(FIXTURES / "tiny.safetensors", device="cuda:x")
     with pytest.raises(RuntimeError):
         A0(FIXTURES / "missing.safetensors")
+    with pytest.raises(RuntimeError):
+        A0.from_hf("no-owner", "a_0-v1.safetensors")
 
 
 def test_takes_the_cpu_and_gpus_by_name() -> None:

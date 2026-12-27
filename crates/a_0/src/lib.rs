@@ -10,13 +10,17 @@
 //! Runs on the CPU, on Apple GPUs with the feature `metal`, or on NVIDIA GPUs with the feature
 //! `cuda`. [`FromDeviceStr`] picks one by name: `cpu`, `metal`, `cuda`, or `cuda:1` for the second GPU.
 //!
-//! The weights file is a safetensors file that carries its config in the metadata.
+//! The weights are read from a local file or a model repository on the Hugging Face Hub
+//! ([`Weights`]).
 //!
 //! ```no_run
 //! use a_0::{A0, Device};
-//! use base::{AnomalyDetector, Series};
+//! use base::{AnomalyDetector, HfRef, Series, Weights};
 //!
-//! let model = A0::load("runs/a0/a_0-v1.safetensors", &Device::Cpu)?;
+//! // from the Hugging Face Hub (cached under ~/.cache/huggingface), or a local file:
+//! let hf = HfRef { repo: "relaier/a.0".into(), file: "a_0-v1.safetensors".into(), revision: None };
+//! let model = A0::load(&Weights::Hf(hf), &Device::Cpu)?;
+//! let model = A0::load(&Weights::Path("a_0-v1.safetensors".into()), &Device::Cpu)?;
 //! let scores = model.detect(&Series::new(vec![vec![0.0; 1024]])?)?;
 //! # Ok::<(), base::Error>(())
 //! ```
@@ -26,6 +30,7 @@ mod model;
 mod scale;
 mod toto;
 
+pub use base::{HfRef, Weights};
 pub use candle_core::Device;
 pub use device::FromDeviceStr;
 pub use model::A0;

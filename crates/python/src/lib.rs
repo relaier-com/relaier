@@ -7,11 +7,12 @@
 //! ```python
 //! from relaier import A0
 //!
-//! model = A0("runs/a0/a_0-v1.safetensors")  # or device="metal", "cuda", "cuda:1"
+//! model = A0.from_hf("relaier/a.0", "a_0-v1.safetensors")  # from the Hugging Face Hub
+//! model = A0("a_0-v1.safetensors")  # or a local path; device="metal", "cuda", "cuda:1" for GPUs
 //! logits = model.detect(series)  # [channels, steps] or [steps] -> [steps]
 //! ```
 
-use a_0::{Device, FromDeviceStr};
+use a_0::{Device, FromDeviceStr, HfRef, Weights};
 use base::{AnomalyDetector, Error, Scores, Series};
 use numpy::{AllowTypeChange, PyArray1, PyArrayLikeDyn};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -47,6 +48,13 @@ fn series(array: PyArrayLikeDyn<'_, f32, AllowTypeChange>) -> PyResult<Series> {
 struct A0(a_0::A0);
 
 impl A0 {
+    fn load(py: Python<'_>, weights: Weights, device: &str) -> PyResult<Self> {
+        let device = Device::from_device_str(device).map_err(to_py)?;
+        py.detach(|| a_0::A0::load(&weights, &device))
+            .map(Self)
+            .map_err(to_py)
+    }
+
     fn scores(&self, py: Python<'_>, series: Series) -> PyResult<Scores> {
         py.detach(|| self.0.detect(&series)).map_err(to_py)
     }
@@ -54,16 +62,33 @@ impl A0 {
 
 #[pymethods]
 impl A0 {
-    /// Load an a.0 safetensors file onto "cpu", "metal" (Apple GPUs; needs
+    /// Load a local weights file onto "cpu", "metal" (Apple GPUs; needs
     /// the feature `metal`) or "cuda" (NVIDIA GPUs; needs the feature `cuda`). A GPU may carry an
     /// index, as in "cuda:1"; without one it is GPU 0.
     #[new]
     #[pyo3(signature = (path, device = "cpu"))]
     fn new(py: Python<'_>, path: std::path::PathBuf, device: &str) -> PyResult<Self> {
-        let device = Device::from_device_str(device).map_err(to_py)?;
-        py.detach(|| a_0::A0::load(&path, &device))
-            .map(Self)
-            .map_err(to_py)
+        Self::load(py, Weights::Path(path), device)
+    }
+
+    /// Load `file` from the model repository `repo` ("owner/name") on the Hugging Face Hub, at
+    /// `revision` (a branch, tag or commit; default `main`). Downloaded into the Hugging Face cache,
+    /// or read from it when there already.
+    #[staticmethod]
+    #[pyo3(signature = (repo, file, revision = None, device = "cpu"))]
+    fn from_hf(
+        py: Python<'_>,
+        repo: String,
+        file: String,
+        revision: Option<String>,
+        device: &str,
+    ) -> PyResult<Self> {
+        let hf = HfRef {
+            repo,
+            file,
+            revision,
+        };
+        Self::load(py, Weights::Hf(hf), device)
     }
 
     /// The model's name and version, e.g. `a_0-v1`.

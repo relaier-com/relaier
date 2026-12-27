@@ -9,12 +9,19 @@ class A0:
     """The a.0 v1 model: one anomaly logit per time step, over all channels together."""
 
     def __init__(self, path: str | PathLike[str], device: str = "cpu") -> None:
-        """Load an a.0 safetensors file onto ``device``: ``"cpu"``,
+        """Load a local weights file onto ``device``: ``"cpu"``,
         ``"metal"`` (Apple GPUs; needs the ``metal`` feature) or ``"cuda"`` (NVIDIA GPUs; needs the
         ``cuda`` feature). A GPU may carry an index, as in ``"cuda:1"``; without one it is GPU 0.
 
         Raises ``ValueError`` for an unknown device name, ``RuntimeError`` for a GPU that is missing
         or that this build was compiled without."""
+
+    @staticmethod
+    def from_hf(repo: str, file: str, revision: str | None = None, device: str = "cpu") -> A0:
+        """Load ``file`` from the model repository ``repo`` (``"owner/name"``) on the Hugging Face
+        Hub, at ``revision`` (a branch, tag or commit; default ``main``), onto ``device`` as in
+        ``A0(path, device)``. Downloaded into the Hugging Face cache, or read from it when there
+        already. Raises ``RuntimeError`` when the file cannot be fetched or loaded."""
 
     @property
     def name(self) -> str:

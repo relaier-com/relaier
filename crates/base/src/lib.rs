@@ -4,10 +4,12 @@
 mod error;
 mod scores;
 mod series;
+mod weights;
 
 pub use error::{Error, Result};
 pub use scores::Scores;
 pub use series::Series;
+pub use weights::{HfRef, Weights};
 
 /// A model that says *where* a series is anomalous.
 pub trait AnomalyDetector: Send + Sync {
